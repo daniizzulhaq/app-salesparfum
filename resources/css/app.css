@@ -1,0 +1,117 @@
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-porcelain font-sans text-ink antialiased;
+        font-size: 14px;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display font-semibold;
+        text-wrap: balance;
+        letter-spacing: -0.035em;
+    }
+
+    :focus-visible {
+        outline: 3px solid theme('colors.plum.DEFAULT');
+        outline-offset: 2px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .surface {
+        @apply rounded-2xl border border-ink/[0.08] bg-white;
+        box-shadow: 0 2px 3px rgb(25 50 38 / 0.015);
+    }
+    .eyebrow { @apply text-[10px] font-bold uppercase tracking-[0.18em] text-ink-soft; }
+    .app-sidebar {
+        background: #183e32;
+        background-image: radial-gradient(ellipse at 0 100%, rgb(86 128 95 / 0.18), transparent 65%);
+    }
+    .nav-link { @apply flex min-h-11 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors; }
+    .form-input, .form-select, .form-textarea {
+        @apply border-ink/15 text-sm placeholder:text-ink-soft/65;
+        transition: border-color 150ms, box-shadow 150ms;
+    }
+    .data-table { @apply w-full text-left text-sm; }
+    .data-table th { @apply border-y border-ink/[0.06] bg-porcelain/70 px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-ink-soft; }
+    .data-table td { @apply border-b border-ink/[0.06] px-5 py-4; }
+    .data-table tbody tr:last-child td { border-bottom: 0; }
+    .data-table tbody tr:hover { @apply bg-porcelain/70; }
+    .login-art {
+        background: #eaf0e9;
+        background-image: radial-gradient(ellipse at 100% 0, #d8e6d3 0, transparent 65%);
+    }
+    .login-orbit {
+        @apply absolute rounded-full border border-plum/10;
+        width: 540px; height: 540px; right: -220px; bottom: -170px;
+    }
+    .metric-icon { @apply flex size-10 items-center justify-center rounded-xl bg-plum-soft text-plum; }
+    .quantity-input { appearance: textfield; }
+    .quantity-input::-webkit-inner-spin-button, .quantity-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .money {
+        @apply whitespace-nowrap font-display tabular-nums;
+    }
+
+    /* Input radio tersembunyi tetap menampilkan fokus pada kartunya. */
+    .choice:has(:focus-visible) {
+        outline: 3px solid theme('colors.plum.DEFAULT');
+        outline-offset: 2px;
+    }
+
+    .on-plum:focus-visible,
+    .on-plum :focus-visible {
+        outline-color: white;
+    }
+
+    /* Cairan amber naik sekali saat halaman dibuka. */
+    .bottle-liquid {
+        transform: translateY(var(--level));
+        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        animation: pour 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pour {
+        from {
+            transform: translateY(112px);
+        }
+    }
+
+    /* Tombol submit saat formulir sedang dikirim. */
+    .btn-spinner {
+        display: none;
+    }
+
+    [data-loading] .btn-spinner {
+        display: block;
+    }
+
+    [data-loading] .btn-icon {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

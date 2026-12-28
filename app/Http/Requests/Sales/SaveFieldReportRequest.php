@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Requests\Sales;
+
+use App\Support\FieldProducts;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+
+class SaveFieldReportRequest extends FormRequest
+{
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('visits')) {
+            $this->merge(['visits' => []]);
+        }
+        if ($this->input('intent') === 'save' && is_array($this->input('visits'))) {
+            $this->merge(['visits' => array_values(array_filter($this->input('visits'), function ($visit): bool {
+                if (! is_array($visit) || filled($visit['store_name'] ?? null) || filled($visit['note_no'] ?? null)) {
+                    return true;
+                }
+                if (! is_array($visit['lines'] ?? [])) {
+                    return true;
+                }
+                foreach ($visit['lines'] ?? [] as $line) {
+                    if (! is_array($line)) {
+                        return true;
+                    }
+                    foreach ($line as $value) {
+                        if (! in_array($value, [null, '', 0, '0'], true)) {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            }))]);
+        }
+    }
+
+    public function authorize(): bool
+    {
+        return $this->user()->isKaryawan();
+    }
+
+    public function rules(): array
+    {
+        $rules = [
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:today',
+                Rule::unique('field_reports', 'report_date')->where('user_id', $this->user()->id)->ignore($this->route('fieldReport')?->id)],
+            'intent' => ['required', Rule::in(['save', 'submit'])],
+            'memo' => ['nullable', 'string', 'max:2000'],
+            'stocks' => ['required', 'array:'.implode(',', array_keys(FieldProducts::TYPES))],
+            'visits' => ['present', 'array', 'max:'.FieldProducts::MAX_VISITS],
+            'visits.*' => ['array:store_name,note_no,lines'],
+            'visits.*.store_name' => ['required', 'string', 'max:160'],
+            'visits.*.note_no' => ['nullable', 'string', 'max:80'],
+            'visits.*.lines' => ['required', 'array:'.implode(',', array_keys(FieldProducts::TYPES))],
+        ];
+        foreach (FieldProducts::TYPES as $code => $type) {
+            $rules["stocks.$code"] = ['required', 'array:initial,full_return,empty_return,extra,cash_qty'];
+            foreach (['initial', 'full_return', 'extra', 'cash_qty'] as $key) {
+                $rules["stocks.$code.$key"] = ['required', 'integer', 'min:0', 'max:100000'];
+            }
+            $rules["stocks.$code.empty_return"] = ['nullable', 'integer', 'in:0'];
+            $rules["visits.*.lines.$code"] = ['required', 'array:store_qty,sold,drop,bonus,refill'];
+            foreach (FieldProducts::visitFields($code) as $key) {
+                $rules["visits.*.lines.$code.$key"] = ['required', 'integer', 'min:0', 'max:100000'];
+            }
+            $unused = $code === 'R8' ? 'refill' : 'bonus';
+            $rules["visits.*.lines.$code.$unused"] = ['nullable', 'integer', 'in:0'];
+        }
+
+        return $rules;
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            foreach ($this->input('visits', []) as $index => $visit) {
+                foreach (FieldProducts::TYPES as $code => $type) {
+                    if ($visit['lines'][$code]['sold'] > $visit['lines'][$code]['store_qty']) {
+                        $validator->errors()->add("visits.$index.lines.$code.sold", 'Kunjungan '.($index + 1).": jumlah laku $code tidak boleh melebihi stok toko.");
+                    }
+                }
+            }
+        }];
+    }
+
+    public function messages(): array
+    {
+        return ['date.unique' => 'Sudah ada laporan untuk tanggal ini. Buka laporan tersebut untuk melanjutkan.',
+            'visits.max' => 'Satu laporan harian maksimal '.FieldProducts::MAX_VISITS.' kunjungan toko.',
+            'visits.*.lines.SP20.bonus.in' => 'Bonus hanya berlaku untuk R8. SP20 tidak memiliki bonus.',
+            'visits.*.lines.SP30.bonus.in' => 'Bonus hanya berlaku untuk R8. SP30 tidak memiliki bonus.',
+            'visits.*.lines.R8.refill.in' => 'R8 tidak memiliki refill. Refill hanya untuk SP20 dan SP30.',
+            'stocks.*.empty_return.in' => 'Botol kosong dihitung otomatis dari refill SP20/SP30. R8 tidak memakai botol kosong.',
+            'visits.*.store_name.required' => 'Isi nama toko pada setiap kunjungan atau hapus kunjungan yang kosong.'];
+    }
+}

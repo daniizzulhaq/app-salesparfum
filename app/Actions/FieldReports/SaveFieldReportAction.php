@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Actions\FieldReports;
+
+use App\Models\FieldReport;
+use App\Models\User;
+use App\Services\FieldReportCalculator;
+use App\Support\FieldProducts;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class SaveFieldReportAction
+{
+    public function __construct(private readonly FieldReportCalculator $calculator) {}
+
+    public function handle(User $user, array $data, ?FieldReport $report = null): FieldReport
+    {
+        return DB::transaction(function () use ($user, $data, $report): FieldReport {
+            if ($report) {
+                $report = FieldReport::query()->lockForUpdate()->findOrFail($report->id);
+                abort_unless($report->user_id === $user->id && $report->editable(), 403);
+            } else {
+                User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                if (FieldReport::query()->where('user_id', $user->id)->whereDate('report_date', $data['date'])->exists()) {
+                    throw ValidationException::withMessages(['date' => 'Sudah ada laporan untuk tanggal ini. Buka laporan tersebut untuk melanjutkan.']);
+                }
+                $report = new FieldReport(['user_id' => $user->id, 'prices' => FieldProducts::prices(), 'bottle_credit_rate' => FieldProducts::BOTTLE_CREDIT]);
+            }
+            $stocks = [];
+            foreach (array_keys(FieldProducts::TYPES) as $code) {
+                $stocks[$code] = array_map('intval', $data['stocks'][$code]);
+            }
+            $visits = array_map(function (array $visit): array {
+                return [
+                    'store_name' => trim($visit['store_name']), 'note_no' => trim($visit['note_no'] ?? ''),
+                    'lines' => array_map(fn (array $line): array => array_map('intval', $line), $visit['lines']),
+                ];
+            }, $data['visits']);
+            $payload = FieldProducts::normalizePayload(['date' => $data['date'], 'stocks' => $stocks, 'visits' => $visits, 'memo' => $data['memo'] ?? '']);
+            $summary = $this->calculator->calculate($payload, $report->prices, $report->bottle_credit_rate);
+            if ($data['intent'] === 'submit') {
+                if (! count($visits) && ! array_sum(array_column($stocks, 'cash_qty'))) {
+                    throw ValidationException::withMessages(['visits' => 'Isi minimal satu kunjungan toko atau penjualan cash.']);
+                }
+                foreach ($summary['types'] as $code => $row) {
+                    if ($row['remaining'] < 0) {
+                        throw ValidationException::withMessages(["stocks.$code.initial" => "Stok $code tidak cukup. Periksa stok awal, titipan baru, bonus, penjualan cash, dan botol isi yang dikembalikan."]);
+                    }
+                }
+                if ($summary['settlement'] < 0) {
+                    throw ValidationException::withMessages(['stocks' => 'Nilai tukar botol melebihi penjualan. Periksa kembali jumlah botol kosong.']);
+                }
+            }
+            $report->fill([
+                'report_date' => $data['date'], 'format_version' => FieldProducts::FORMAT_VERSION, 'payload' => $payload, 'summary' => $summary,
+                'status' => $data['intent'] === 'submit' ? 'submitted' : ($report->status === 'revision' ? 'revision' : 'draft'),
+                'submitted_at' => $data['intent'] === 'submit' ? now() : null,
+            ])->save();
+
+            return $report;
+        }, attempts: 3);
+    }
+}
