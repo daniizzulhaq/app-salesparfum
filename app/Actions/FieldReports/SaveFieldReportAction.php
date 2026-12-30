@@ -33,6 +33,7 @@ class SaveFieldReportAction
             $visits = array_map(function (array $visit): array {
                 return [
                     'store_name' => trim($visit['store_name']), 'note_no' => trim($visit['note_no'] ?? ''),
+                    'visit_type' => $visit['visit_type'] ?? 'existing',
                     'lines' => array_map(fn (array $line): array => array_map('intval', $line), $visit['lines']),
                 ];
             }, $data['visits']);
@@ -45,6 +46,13 @@ class SaveFieldReportAction
                 foreach ($summary['types'] as $code => $row) {
                     if ($row['remaining'] < 0) {
                         throw ValidationException::withMessages(["stocks.$code.initial" => "Stok $code tidak cukup. Periksa stok awal, titipan baru, bonus, penjualan cash, dan botol isi yang dikembalikan."]);
+                    }
+                }
+                foreach ($summary['visits'] as $index => $visit) {
+                    foreach ($visit['lines'] as $code => $line) {
+                        if ($line['sales_stock'] < 0) {
+                            throw ValidationException::withMessages(["visits.$index.lines.$code.drop" => 'Kunjungan '.($index + 1).": stok bawaan $code tidak cukup. Periksa stok awal, urutan kunjungan, dan jumlah titipan setelah kunjungan."]);
+                        }
                     }
                 }
                 if ($summary['settlement'] < 0) {

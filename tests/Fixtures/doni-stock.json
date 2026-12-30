@@ -1,0 +1,65 @@
+{
+  "stocks": {
+    "R8": { "initial": 150, "full_return": 0, "extra": 0, "cash_qty": 0 },
+    "SP20": { "initial": 60, "full_return": 0, "extra": 0, "cash_qty": 0 },
+    "SP30": { "initial": 24, "full_return": 0, "extra": 0, "cash_qty": 0 }
+  },
+  "memo": "Contoh stok Doni 29 Desember 2026, dicocokkan dengan Excel dan catatan manual.",
+  "visits": [
+    { "store_name": "TK ELYSA", "note_no": "48", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 0, "bonus": 0 },
+      "SP20": { "store_qty": 9, "sold": 4, "drop": 9, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "MANUNGGAL CELL", "note_no": "165", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 0, "bonus": 0 },
+      "SP20": { "store_qty": 9, "sold": 3, "drop": 9, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "AP ZENCARE", "note_no": "197", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 24, "sold": 7, "drop": 24, "bonus": 0 },
+      "SP20": { "store_qty": 9, "sold": 3, "drop": 9, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "TK SYARIFAH", "note_no": "205", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 0, "bonus": 0 },
+      "SP20": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 },
+      "SP30": { "store_qty": 9, "sold": 4, "drop": 9, "refill": 0 }
+    } },
+    { "store_name": "TK BINTANG SONGO", "note_no": "549", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 24, "sold": 4, "drop": 24, "bonus": 0 },
+      "SP20": { "store_qty": 12, "sold": 5, "drop": 12, "refill": 3 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "ATK SINAR JAYA", "note_no": "581", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 0, "bonus": 0 },
+      "SP20": { "store_qty": 9, "sold": 3, "drop": 9, "refill": 1 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "APOTIK GE FARMA", "note_no": "717", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 0, "bonus": 0 },
+      "SP20": { "store_qty": 9, "sold": 4, "drop": 9, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "TK ERIKA", "note_no": "727", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 25, "sold": 13, "drop": 25, "bonus": 0 },
+      "SP20": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "FC HERIS", "note_no": "829", "visit_type": "existing", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 0, "bonus": 0 },
+      "SP20": { "store_qty": 12, "sold": 7, "drop": 12, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 }
+    } },
+    { "store_name": "OZORA CELL NGIJO", "note_no": "", "visit_type": "new", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 25, "bonus": 0 },
+      "SP20": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 9, "refill": 0 }
+    } },
+    { "store_name": "OZORA KARANGPLOSO", "note_no": "", "visit_type": "new", "lines": {
+      "R8": { "store_qty": 0, "sold": 0, "drop": 25, "bonus": 0 },
+      "SP20": { "store_qty": 0, "sold": 0, "drop": 0, "refill": 0 },
+      "SP30": { "store_qty": 0, "sold": 0, "drop": 9, "refill": 0 }
+    } }
+  ]
+}

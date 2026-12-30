@@ -52,7 +52,8 @@ class SaveFieldReportRequest extends FormRequest
             'memo' => ['nullable', 'string', 'max:2000'],
             'stocks' => ['required', 'array:'.implode(',', array_keys(FieldProducts::TYPES))],
             'visits' => ['present', 'array', 'max:'.FieldProducts::MAX_VISITS],
-            'visits.*' => ['array:store_name,note_no,lines'],
+            'visits.*' => ['array:store_name,note_no,visit_type,lines'],
+            'visits.*.visit_type' => ['sometimes', 'required', Rule::in(['existing', 'new'])],
             'visits.*.store_name' => ['required', 'string', 'max:160'],
             'visits.*.note_no' => ['nullable', 'string', 'max:80'],
             'visits.*.lines' => ['required', 'array:'.implode(',', array_keys(FieldProducts::TYPES))],
@@ -82,6 +83,13 @@ class SaveFieldReportRequest extends FormRequest
             }
             foreach ($this->input('visits', []) as $index => $visit) {
                 foreach (FieldProducts::TYPES as $code => $type) {
+                    if (($visit['visit_type'] ?? 'existing') === 'new') {
+                        foreach (['store_qty', 'sold'] as $key) {
+                            if ((int) $visit['lines'][$code][$key] !== 0) {
+                                $validator->errors()->add("visits.$index.lines.$code.$key", 'Kunjungan '.($index + 1).": toko baru belum memiliki titipan sebelumnya atau barang laku $code. Isi jumlah titipan pada Drop toko.");
+                            }
+                        }
+                    }
                     if ($visit['lines'][$code]['sold'] > $visit['lines'][$code]['store_qty']) {
                         $validator->errors()->add("visits.$index.lines.$code.sold", 'Kunjungan '.($index + 1).": jumlah laku $code tidak boleh melebihi stok toko.");
                     }

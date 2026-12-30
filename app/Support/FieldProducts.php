@@ -81,7 +81,7 @@ final class FieldProducts
         }
 
         return [
-            'store_name' => '', 'note_no' => '',
+            'store_name' => '', 'note_no' => '', 'visit_type' => 'existing',
             'lines' => $lines,
         ];
     }

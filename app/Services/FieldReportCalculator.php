@@ -11,6 +11,7 @@ class FieldReportCalculator
     {
         $types = [];
         $visits = [];
+        $runningStock = array_map(fn (array $stock): int => (int) $stock['initial'], $payload['stocks']);
         foreach ($payload['visits'] ?? [] as $visit) {
             $value = 0;
             $lines = [];
@@ -21,10 +22,12 @@ class FieldReportCalculator
                 }
                 $line['stock_in'] = $line['store_qty'] - $line['sold'];
                 $line['stock_out'] = $line['stock_in'] - $line['drop'] - $line['bonus'];
+                $runningStock[$code] += $line['stock_out'];
+                $line['sales_stock'] = $runningStock[$code];
                 $value += $line['sold'] * $price['price'];
                 $lines[$code] = $line;
             }
-            $visits[] = [...$visit, 'lines' => $lines, 'value' => $value];
+            $visits[] = [...$visit, 'visit_type' => $visit['visit_type'] ?? 'existing', 'lines' => $lines, 'value' => $value];
         }
         foreach ($prices as $code => $price) {
             $stock = $payload['stocks'][$code];

@@ -45,6 +45,9 @@ class FieldReportExcel
             $col = 1 + ($index % 5) * 4;
             $visit = $report->payload['visits'][$index] ?? null;
             $heading = $visit ? trim(($visit['note_no'] ? $visit['note_no'].' · ' : '').$visit['store_name']) : '';
+            if (($visit['visit_type'] ?? null) === 'new') {
+                $heading .= ' (BARU)';
+            }
             $headingCol = $upgraded ? $col + 1 : $col;
             $sheet->getCell([$headingCol, $start])->setValueExplicit($heading, DataType::TYPE_STRING);
             $sheet->getStyle([$headingCol, $start])->getAlignment()->setWrapText(true);

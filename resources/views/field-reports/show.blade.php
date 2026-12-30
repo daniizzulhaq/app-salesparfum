@@ -19,6 +19,10 @@
             <div class="rounded-2xl border p-5 {{ $key === 'settlement' ? 'on-plum border-plum-deep bg-plum-deep text-white' : 'border-ink/[0.08] bg-white' }}"><p class="text-xs {{ $key === 'settlement' ? 'text-white/65' : 'text-ink-soft' }}">{{ $label }}</p><p class="money mt-4 text-2xl font-semibold">@rupiah($summary[$key])</p></div>
         @endforeach
     </section>
+    <section class="surface mt-6 min-w-0 overflow-hidden" aria-labelledby="stock-movements-title">
+        <div class="p-5"><h2 id="stock-movements-title" class="text-base">Perjalanan stok sales</h2><p class="mt-2 text-xs leading-6 text-ink-soft">Sisa bawaan setelah setiap kunjungan. Minus berarti barang keluar ke toko, plus berarti barang kembali ke sales. Titipan ke toko baru belum menjadi omzet.</p></div>
+        <x-field-stock-movements :$summary :prices="$report->prices" />
+    </section>
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div class="grid min-w-0 gap-6">
             <x-card><h2 class="text-base">Rincian omzet</h2><div class="-mx-4 mt-5 overflow-x-auto md:-mx-6"><table class="data-table"><thead><tr><th>Jenis</th><th class="text-right">Pcs laku</th><th class="text-right">Harga</th><th class="text-right">Omzet</th></tr></thead><tbody>@foreach ($report->prices as $code => $type)<tr><td><strong class="text-xs">{{ $code }}</strong><span class="mt-1 block whitespace-nowrap text-[10px] text-ink-soft">{{ $type['name'] }}</span></td><td class="text-right tabular-nums">{{ $summary['types'][$code]['sold'] }}</td><td class="money text-right text-xs">@rupiah($type['price'])</td><td class="money text-right text-xs font-semibold">@rupiah($summary['types'][$code]['omzet'])</td></tr>@endforeach</tbody></table></div><p class="mt-4 text-[10px] leading-5 text-ink-soft">Harga cash: R8 @rupiah($report->prices['R8']['cash_price']), SP20 @rupiah($report->prices['SP20']['cash_price']), SP30 @rupiah($report->prices['SP30']['cash_price']). Tukar botol @rupiah($report->bottle_credit_rate) per pcs.</p></x-card>

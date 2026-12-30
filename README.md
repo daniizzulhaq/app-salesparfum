@@ -24,6 +24,9 @@ Akun contoh: `owner` (owner) dan `sales` (sales lapangan). Password awal keduany
 
 - Jenis parfum: Roll on 8 ML (R8), Spray 20 ML (SP20), Spray 30 ML (SP30), tanpa nama aroma.
 - Sales mengisi stok awal, maksimal 30 kunjungan toko/agen, stok toko, laku, drop toko, bonus, refill, cash, dan stok balik.
+- Kunjungan dibedakan menjadi toko lama (tagih / isi ulang) dan toko baru (titipan pertama). Toko baru memakai titipan sebelumnya dan laku 0; drop mengurangi bawaan sales tanpa menambah omzet.
+- Stok toko berarti titipan pada nota sebelumnya. Drop toko berarti total titipan setelah kunjungan, di luar bonus. Sisa bawaan per kunjungan = bawaan sebelumnya + (titipan sebelumnya − laku) − drop − bonus. Contoh: titipan 9, laku 4, drop 9 berarti bawaan berkurang 4 botol.
+- Perjalanan stok ditampilkan otomatis pada formulir, detail laporan, dan PDF. Laporan tidak bisa dikirim jika sisa bawaan negatif pada salah satu kunjungan atau setelah cash dan stok balik. Tambah stok dipakai untuk stok order berikutnya.
 - Draf dapat dilanjutkan. Setelah dikirim, laporan terkunci sampai owner menyetujui atau meminta perbaikan dengan catatan.
 - Penjualan masuk dashboard, rekap, dan insentif setelah owner menyetujui. Transaksi rekap dari laporan yang disetujui tidak dapat diubah atau dihapus melalui menu transaksi.
 - Setoran = omzet toko + cash − tukar botol. Potongan tukar botol mengurangi setoran, bukan omzet.
@@ -67,4 +70,5 @@ Take home pay sales dihitung per hari masuk, lalu dijumlahkan sebulan:
 
 ```bash
 php artisan test
+npm test
 ```
