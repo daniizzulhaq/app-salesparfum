@@ -5,7 +5,7 @@ import fieldReport from '../../resources/js/field-report.js';
 
 const payload = () => JSON.parse(readFileSync(new URL('../Fixtures/doni-stock.json', import.meta.url), 'utf8'));
 const prices = { R8: { price: 7000, cash_price: 5000 }, SP20: { price: 12000, cash_price: 10000 }, SP30: { price: 20000, cash_price: 15000 } };
-const form = data => fieldReport({ payload: data, prices, bottleCredit: 2000, blankVisit: { store_name: '', note_no: '', visit_type: 'existing', lines: Object.fromEntries(Object.keys(prices).map(code => [code, { store_qty: 0, sold: 0, drop: 0, [code === 'R8' ? 'bonus' : 'refill']: 0 }])) }, maxVisits: 30 });
+const form = (data, options = {}) => fieldReport({ payload: data, prices, bottleCredit: 2000, blankVisit: { store_name: '', note_no: '', visit_type: 'existing', lines: Object.fromEntries(Object.keys(prices).map(code => [code, { store_qty: 0, sold: 0, drop: 0, [code === 'R8' ? 'bonus' : 'refill']: 0 }])) }, maxVisits: 30, ...options });
 
 test('sisa stok Doni pada formulir cocok dengan setiap baris manual', () => {
     const state = form(payload());
@@ -60,4 +60,57 @@ test('laporan lama tanpa jenis kunjungan tetap dapat dilanjutkan', () => {
     state.init();
     assert.equal(state.payload.visits[0].visit_type, 'existing');
     assert.deepEqual(Object.values(state.summary.types).map(row => row.remaining), [76, 31, 2]);
+});
+
+test('harga titip per toko memperbarui omzet tanpa mengubah stok', () => {
+    const state = form(payload());
+    state.init();
+    state.payload.visits[2].lines.R8.unit_price = 8000;
+    assert.equal(state.summary.omzet, 603000);
+    assert.equal(state.summary.settlement, 595000);
+    assert.deepEqual(Object.values(state.summary.types).map(row => row.remaining), [76, 31, 2]);
+});
+
+test('botol kosong refill terkumpul berdasarkan urutan kunjungan', () => {
+    const state = form(payload());
+    assert.equal(state.summary.visits[4].lines.SP20.empty_stock, 3);
+    assert.equal(state.summary.visits[5].lines.SP20.empty_stock, 4);
+    assert.equal(state.summary.visits[10].lines.SP20.empty_stock, 4);
+    assert.equal(state.summary.visits[10].lines.R8.empty_stock, 0);
+    assert.equal(state.summary.types.SP20.remaining, 31);
+});
+
+test('pencarian kode nota mengisi nama dan alamat dari server', async t => {
+    const original = globalThis.fetch;
+    t.after(() => { globalThis.fetch = original; });
+    globalThis.fetch = async url => {
+        assert.equal(url, '/sales/data-toko?note_no=0012');
+        return { ok: true, json: async () => ({ store: { id: 12, note_no: '0012', name: 'OZORA CELL', address: 'Jl. Ngijo', city: 'Malang' } }) };
+    };
+    const state = form(payload(), { storeLookupUrl: '/sales/data-toko' });
+    const visit = state.payload.visits[0];
+    visit.note_no = '0012';
+    await state.lookupStore(visit);
+    assert.equal(visit.store_name, 'OZORA CELL');
+    assert.equal(visit.store_location.city, 'Malang');
+    assert.equal(visit.store_id, 12);
+    state.useUnknownStore(visit);
+    assert.equal(visit.note_no, '00');
+    assert.equal(visit.store_id, null);
+});
+
+test('jawaban pencarian lama tidak menimpa kode nota yang sudah diganti', async t => {
+    const original = globalThis.fetch;
+    t.after(() => { globalThis.fetch = original; });
+    let respond;
+    globalThis.fetch = () => new Promise(resolve => { respond = resolve; });
+    const state = form(payload(), { storeLookupUrl: '/sales/data-toko' });
+    const visit = state.payload.visits[0];
+    visit.note_no = '48';
+    const request = state.lookupStore(visit);
+    visit.note_no = '00';
+    visit.store_name = 'TOKO BARU';
+    respond({ ok: true, json: async () => ({ store: { id: 1, name: 'TOKO LAMA' } }) });
+    await request;
+    assert.equal(visit.store_name, 'TOKO BARU');
 });

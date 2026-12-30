@@ -23,6 +23,9 @@ Akun contoh: `owner` (owner) dan `sales` (sales lapangan). Password awal keduany
 ## Laporan lapangan dan Excel MASTER SO
 
 - Jenis parfum: Roll on 8 ML (R8), Spray 20 ML (SP20), Spray 30 ML (SP30), tanpa nama aroma.
+- Menu admin **Data toko** menyimpan kode nota unik (termasuk nol di depan), nama toko kapital, alamat, kelurahan/desa, kecamatan, dan kota/kabupaten. Toko aktif dengan kode nota tersedia dalam pencarian sales. Kode **00** untuk toko baru/belum ditemukan; setelah laporan disimpan toko masuk antrean admin untuk dilengkapi dan diberi kode. Data nama/alamat pada laporan menjadi snapshot agar riwayat tidak berubah saat master toko diedit.
+- Harga titip per toko: R8 Rp7.000–8.000, SP20 Rp12.000–15.000, SP30 Rp20.000–22.000. Server memvalidasi rentang harga. Omzet, setoran, transaksi persetujuan, dan dasar insentif mengikuti harga yang disimpan pada tiap kunjungan; laporan lama tanpa harga per toko memakai harga snapshot laporan.
+- Perjalanan stok menampilkan refill SP20/SP30 yang diterima dan akumulasi botol kosong setelah setiap kunjungan, terpisah dari sisa botol isi. Excel dengan harga yang berbeda dari harga kantor menyertakan lembar **HARGA TITIP TOKO** untuk rincian dan perhitungan omzet.
 - Sales mengisi stok awal, maksimal 30 kunjungan toko/agen, stok toko, laku, drop toko, bonus, refill, cash, dan stok balik.
 - Kunjungan dibedakan menjadi toko lama (tagih / isi ulang) dan toko baru (titipan pertama). Toko baru memakai titipan sebelumnya dan laku 0; drop mengurangi bawaan sales tanpa menambah omzet.
 - Stok toko berarti titipan pada nota sebelumnya. Drop toko berarti total titipan setelah kunjungan, di luar bonus. Sisa bawaan per kunjungan = bawaan sebelumnya + (titipan sebelumnya − laku) − drop − bonus. Contoh: titipan 9, laku 4, drop 9 berarti bawaan berkurang 4 botol.

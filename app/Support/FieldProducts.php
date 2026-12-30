@@ -15,6 +15,12 @@ final class FieldProducts
 
     public const BOTTLE_CREDIT = 2000;
 
+    public const PRICE_LIMITS = [
+        'R8' => ['min' => 7000, 'max' => 8000],
+        'SP20' => ['min' => 12000, 'max' => 15000],
+        'SP30' => ['min' => 20000, 'max' => 22000],
+    ];
+
     public const FORMAT_VERSION = 2027;
 
     public const MAX_VISITS = 30;
@@ -40,7 +46,7 @@ final class FieldProducts
         }
         foreach ($payload['visits'] as &$visit) {
             foreach (array_keys(self::TYPES) as $code) {
-                $visit['lines'][$code] = array_map('intval', array_intersect_key($visit['lines'][$code], array_flip(self::visitFields($code))));
+                $visit['lines'][$code] = array_map('intval', array_intersect_key($visit['lines'][$code], array_flip([...self::visitFields($code), 'unit_price'])));
             }
         }
 

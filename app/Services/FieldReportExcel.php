@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FieldReport;
 use App\Support\FieldProducts;
 use Illuminate\Support\Facades\File;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -40,6 +41,8 @@ class FieldReportExcel
         if ($upgraded) {
             $sheet->setCellValue('K2', $report->bonusYearToDate());
         }
+        $salesTerms = array_fill_keys(array_keys($report->prices), []);
+        $hasMarkup = false;
         for ($index = 0; $index < ($upgraded ? 30 : 20); $index++) {
             $start = 13 + intdiv($index, 5) * 10;
             $col = 1 + ($index % 5) * 4;
@@ -52,10 +55,50 @@ class FieldReportExcel
             $sheet->getCell([$headingCol, $start])->setValueExplicit($heading, DataType::TYPE_STRING);
             $sheet->getStyle([$headingCol, $start])->getAlignment()->setWrapText(true);
             foreach (array_keys($report->prices) as $typeIndex => $code) {
+                $unitPrice = (int) ($visit['lines'][$code]['unit_price'] ?? $report->prices[$code]['price']);
+                $qtyCell = Coordinate::stringFromColumnIndex($col + $typeIndex + 1).($start + 3);
+                $salesTerms[$code][] = $qtyCell.'*'.$unitPrice;
+                $hasMarkup = $hasMarkup || $unitPrice !== $report->prices[$code]['price'];
                 foreach (['store_qty' => 2, 'sold' => 3, 'drop' => 5, 'bonus' => 6, 'refill' => 7] as $key => $offset) {
                     $value = $upgraded && ! FieldProducts::supports($code, $key) ? null : ($visit['lines'][$code][$key] ?? 0);
                     $sheet->getCell([$col + $typeIndex + 1, $start + $offset])->setValue($value);
                 }
+            }
+            if ($upgraded) {
+                $terms = [];
+                foreach (array_keys($report->prices) as $code) {
+                    $terms[] = end($salesTerms[$code]);
+                }
+                $sheet->getCell([$col + 1, $start + 9])->setValueExplicit('='.implode('+', $terms), DataType::TYPE_FORMULA);
+            }
+        }
+        if ($upgraded) {
+            foreach (array_keys($report->prices) as $i => $code) {
+                $sheet->setCellValueExplicit('D'.($i + 3), '='.implode('+', $salesTerms[$code]), DataType::TYPE_FORMULA);
+            }
+        }
+        if ($upgraded && $hasMarkup) {
+            $sheet->setCellValue('C2', 'MIN KANTOR');
+            $detail = $book->createSheet()->setTitle('HARGA TITIP TOKO');
+            $detail->fromArray([['KODE NOTA', 'NAMA TOKO', 'PRODUK', 'LAKU', 'HARGA TITIP', 'OMZET']]);
+            $detail->getStyle('A1:F1')->getFont()->setBold(true);
+            $row = 2;
+            foreach ($report->summary['visits'] as $visit) {
+                foreach ($report->prices as $code => $price) {
+                    $detail->setCellValueExplicit('A'.$row, $visit['note_no'] ?: '00', DataType::TYPE_STRING);
+                    $detail->setCellValueExplicit('B'.$row, $visit['store_name'], DataType::TYPE_STRING);
+                    $detail->setCellValueExplicit('C'.$row, $code, DataType::TYPE_STRING);
+                    $detail->setCellValue('D'.$row, $visit['lines'][$code]['sold']);
+                    $detail->setCellValue('E'.$row, $visit['lines'][$code]['unit_price'] ?? $price['price']);
+                    $detail->setCellValueExplicit('F'.$row, '=D'.$row.'*E'.$row, DataType::TYPE_FORMULA);
+                    $row++;
+                }
+            }
+            $detail->setCellValue('E'.$row, 'TOTAL');
+            $detail->setCellValueExplicit('F'.$row, '=SUM(F2:F'.($row - 1).')', DataType::TYPE_FORMULA);
+            $detail->getStyle('E2:F'.$row)->getNumberFormat()->setFormatCode('#,##0');
+            foreach (range('A', 'F') as $column) {
+                $detail->getColumnDimension($column)->setAutoSize(true);
             }
         }
         foreach (['Q1:T1', 'Q2:T3', 'Q4:T4', 'Q5:T7', 'Q8:T12'] as $range) {

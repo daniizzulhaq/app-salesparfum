@@ -1,0 +1,9 @@
+@props(['visit', 'index', 'report'])
+<article class="surface min-w-0 overflow-hidden">
+    <div class="flex items-start gap-3 border-b border-ink/[0.06] p-5"><span class="metric-icon !size-8 !rounded-lg text-xs font-bold">{{ $index + 1 }}</span><div class="min-w-0"><h3 class="break-words text-sm">{{ $visit['store_name'] }}</h3><p class="mt-1 text-[10px] text-ink-soft">Nota: {{ $visit['note_no'] ?: '00' }} · {{ ($visit['visit_type'] ?? 'existing') === 'new' ? 'Toko baru' : 'Toko lama' }}</p>@if (!empty($visit['store_location']['address']))<p class="mt-2 text-xs leading-6 text-ink-soft">{{ implode(', ', array_filter($visit['store_location'])) }}</p>@endif</div></div>
+    <div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Jenis</th>@foreach ($report->prices as $code => $type)<th class="text-right">{{ $code }}</th>@endforeach</tr></thead><tbody>
+        <tr><td class="text-xs text-ink-soft">Harga titip / botol</td>@foreach ($report->prices as $code => $type)<td class="money text-right text-xs">@rupiah($visit['lines'][$code]['unit_price'] ?? $type['price'])</td>@endforeach</tr>
+        @foreach (['store_qty' => 'Titipan sebelumnya', 'sold' => 'Laku / ditagih', 'stock_in' => 'Sisa titipan lama', 'drop' => 'Drop toko', 'bonus' => 'Bonus', 'refill' => 'Refill', 'stock_out' => 'Perubahan bawaan'] as $key => $label)<tr><td class="text-xs text-ink-soft">{{ $label }}</td>@foreach ($report->prices as $code => $type)<td class="text-right text-xs tabular-nums"><x-field-report-value :$code :field="$key" :value="$visit['lines'][$code][$key]" :legacy="$report->format_version < 2027" /></td>@endforeach</tr>@endforeach
+    </tbody></table></div>
+    <div class="flex items-center justify-between gap-3 bg-porcelain/50 px-5 py-4"><span class="text-xs text-ink-soft">Omzet toko</span><span class="money font-semibold text-plum">@rupiah($visit['value'])</span></div>
+</article>

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 function pagePaths(string $prefix): array
 {
     return collect(Route::getRoutes()->getRoutes())
-        ->filter(fn ($route) => str_starts_with($route->uri(), $prefix) && in_array('GET', $route->methods(), true))
+        ->filter(fn ($route) => str_starts_with($route->uri(), $prefix) && in_array('GET', $route->methods(), true) && ! str_ends_with($route->getName() ?? '', '.lookup'))
         ->map(fn ($route) => '/'.$route->uri())
         ->reject(fn (string $path) => str_contains($path, '{'))
         ->values()

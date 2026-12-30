@@ -12,11 +12,12 @@ class FieldReportCalculator
         $types = [];
         $visits = [];
         $runningStock = array_map(fn (array $stock): int => (int) $stock['initial'], $payload['stocks']);
+        $runningEmpty = array_fill_keys(array_keys($prices), 0);
         foreach ($payload['visits'] ?? [] as $visit) {
             $value = 0;
             $lines = [];
             foreach ($prices as $code => $price) {
-                $line = ['bonus' => 0, 'refill' => 0, ...$visit['lines'][$code]];
+                $line = ['bonus' => 0, 'refill' => 0, 'unit_price' => $price['price'], ...$visit['lines'][$code]];
                 if ($formatVersion >= 2027) {
                     $line[$code === 'R8' ? 'refill' : 'bonus'] = 0;
                 }
@@ -24,7 +25,10 @@ class FieldReportCalculator
                 $line['stock_out'] = $line['stock_in'] - $line['drop'] - $line['bonus'];
                 $runningStock[$code] += $line['stock_out'];
                 $line['sales_stock'] = $runningStock[$code];
-                $value += $line['sold'] * $price['price'];
+                $runningEmpty[$code] += $code === 'R8' ? 0 : $line['refill'];
+                $line['empty_stock'] = $runningEmpty[$code];
+                $line['omzet'] = $line['sold'] * $line['unit_price'];
+                $value += $line['omzet'];
                 $lines[$code] = $line;
             }
             $visits[] = [...$visit, 'visit_type' => $visit['visit_type'] ?? 'existing', 'lines' => $lines, 'value' => $value];
@@ -43,7 +47,7 @@ class FieldReportCalculator
                 'total_stock' => $totalStock, 'end_stock' => $endStock,
                 'remaining' => $endStock - $stock['full_return'],
                 'order_stock' => $endStock - $stock['full_return'] + $stock['extra'],
-                'omzet' => $sums['sold'] * $price['price'],
+                'omzet' => array_sum(array_map(fn (array $visit): int => $visit['lines'][$code]['omzet'], $visits)),
                 'cash_total' => $stock['cash_qty'] * $price['cash_price'],
             ];
         }

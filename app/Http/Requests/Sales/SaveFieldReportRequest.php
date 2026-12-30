@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Sales;
 
+use App\Models\Store;
 use App\Support\FieldProducts;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,7 +27,7 @@ class SaveFieldReportRequest extends FormRequest
                     if (! is_array($line)) {
                         return true;
                     }
-                    foreach ($line as $value) {
+                    foreach (array_diff_key($line, ['unit_price' => true]) as $value) {
                         if (! in_array($value, [null, '', 0, '0'], true)) {
                             return true;
                         }
@@ -35,6 +36,29 @@ class SaveFieldReportRequest extends FormRequest
 
                 return false;
             }))]);
+        }
+        if (is_array($this->input('visits'))) {
+            $visits = $this->input('visits');
+            $codes = collect($visits)->filter(fn ($visit) => is_array($visit) && is_string($visit['note_no'] ?? null))
+                ->map(fn ($visit) => mb_strtoupper(trim($visit['note_no'])))->filter()->all();
+            $stores = Store::query()->where('is_active', true)->whereIn('note_no', $codes)->get()->keyBy('note_no');
+            foreach ($visits as &$visit) {
+                if (! is_array($visit)) {
+                    continue;
+                }
+                if (is_string($visit['store_name'] ?? null)) {
+                    $visit['store_name'] = mb_strtoupper(trim($visit['store_name']));
+                }
+                if (! isset($visit['note_no']) || is_string($visit['note_no'])) {
+                    $visit['note_no'] = mb_strtoupper(trim($visit['note_no'] ?? '')) ?: '00';
+                    if ($store = $stores->get($visit['note_no'])) {
+                        $visit['store_name'] = $store->name;
+                        $visit['store_id'] = $store->id;
+                    }
+                }
+            }
+            unset($visit);
+            $this->merge(['visits' => $visits]);
         }
     }
 
@@ -52,7 +76,8 @@ class SaveFieldReportRequest extends FormRequest
             'memo' => ['nullable', 'string', 'max:2000'],
             'stocks' => ['required', 'array:'.implode(',', array_keys(FieldProducts::TYPES))],
             'visits' => ['present', 'array', 'max:'.FieldProducts::MAX_VISITS],
-            'visits.*' => ['array:store_name,note_no,visit_type,lines'],
+            'visits.*' => ['array:store_name,note_no,visit_type,store_id,lines'],
+            'visits.*.store_id' => ['nullable', 'integer', Rule::exists('stores', 'id')],
             'visits.*.visit_type' => ['sometimes', 'required', Rule::in(['existing', 'new'])],
             'visits.*.store_name' => ['required', 'string', 'max:160'],
             'visits.*.note_no' => ['nullable', 'string', 'max:80'],
@@ -64,7 +89,9 @@ class SaveFieldReportRequest extends FormRequest
                 $rules["stocks.$code.$key"] = ['required', 'integer', 'min:0', 'max:100000'];
             }
             $rules["stocks.$code.empty_return"] = ['nullable', 'integer', 'in:0'];
-            $rules["visits.*.lines.$code"] = ['required', 'array:store_qty,sold,drop,bonus,refill'];
+            $rules["visits.*.lines.$code"] = ['required', 'array:store_qty,sold,drop,bonus,refill,unit_price'];
+            $limits = FieldProducts::PRICE_LIMITS[$code];
+            $rules["visits.*.lines.$code.unit_price"] = ['sometimes', 'required', 'integer', 'between:'.$limits['min'].','.$limits['max']];
             foreach (FieldProducts::visitFields($code) as $key) {
                 $rules["visits.*.lines.$code.$key"] = ['required', 'integer', 'min:0', 'max:100000'];
             }
@@ -82,6 +109,9 @@ class SaveFieldReportRequest extends FormRequest
                 return;
             }
             foreach ($this->input('visits', []) as $index => $visit) {
+                if ($visit['note_no'] !== '00' && ! Store::query()->where('is_active', true)->where('note_no', $visit['note_no'])->exists()) {
+                    $validator->errors()->add("visits.$index.note_no", 'Kunjungan '.($index + 1).': kode nota tidak ditemukan atau toko nonaktif. Gunakan kode 00 dan isi nama toko jika belum terdaftar.');
+                }
                 foreach (FieldProducts::TYPES as $code => $type) {
                     if (($visit['visit_type'] ?? 'existing') === 'new') {
                         foreach (['store_qty', 'sold'] as $key) {
@@ -100,7 +130,10 @@ class SaveFieldReportRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['date.unique' => 'Sudah ada laporan untuk tanggal ini. Buka laporan tersebut untuk melanjutkan.',
+        return ['visits.*.lines.R8.unit_price.between' => 'Harga titip R8 harus Rp7.000 sampai Rp8.000.',
+            'visits.*.lines.SP20.unit_price.between' => 'Harga titip SP20 harus Rp12.000 sampai Rp15.000.',
+            'visits.*.lines.SP30.unit_price.between' => 'Harga titip SP30 harus Rp20.000 sampai Rp22.000.',
+            'date.unique' => 'Sudah ada laporan untuk tanggal ini. Buka laporan tersebut untuk melanjutkan.',
             'visits.max' => 'Satu laporan harian maksimal '.FieldProducts::MAX_VISITS.' kunjungan toko.',
             'visits.*.lines.SP20.bonus.in' => 'Bonus hanya berlaku untuk R8. SP20 tidak memiliki bonus.',
             'visits.*.lines.SP30.bonus.in' => 'Bonus hanya berlaku untuk R8. SP30 tidak memiliki bonus.',

@@ -2,14 +2,22 @@
 
 use App\Models\FieldReport;
 use App\Models\Sale;
+use App\Models\Store;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 function doniStockPayload(): array
 {
+    $data = json_decode(file_get_contents(__DIR__.'/../Fixtures/doni-stock.json'), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($data['visits'] as $visit) {
+        if ($visit['note_no']) {
+            Store::query()->firstOrCreate(['note_no' => $visit['note_no']], ['name' => $visit['store_name']]);
+        }
+    }
+
     return [
-        ...json_decode(file_get_contents(__DIR__.'/../Fixtures/doni-stock.json'), true, flags: JSON_THROW_ON_ERROR),
+        ...$data,
         'date' => today()->toDateString(), 'intent' => 'submit',
     ];
 }
@@ -38,8 +46,8 @@ it('mencocokkan stok Doni per kunjungan dengan manual, web, dan Excel', function
         ->and($sheet->getCell('F12')->getCalculatedValue())->toEqual(2)
         ->and($sheet->getCell('D6')->getCalculatedValue())->toEqual(596000)
         ->and($sheet->getCell('N9')->getCalculatedValue())->toEqual(588000)
-        ->and($sheet->getCell('R23')->getValue())->toBe('OZORA CELL NGIJO (BARU)')
-        ->and($sheet->getCell('B33')->getValue())->toBe('OZORA KARANGPLOSO (BARU)');
+        ->and($sheet->getCell('R23')->getValue())->toBe('00 · OZORA CELL NGIJO (BARU)')
+        ->and($sheet->getCell('B33')->getValue())->toBe('00 · OZORA KARANGPLOSO (BARU)');
     $book->disconnectWorksheets();
 });
 

@@ -4,6 +4,7 @@ use App\Actions\FieldReports\SaveFieldReportAction;
 use App\Models\FieldReport;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\Store;
 use App\Models\User;
 use App\Services\FieldReportCalculator;
 use App\Services\FieldReportExcel;
@@ -17,6 +18,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 function fieldPayload(array $overrides = []): array
 {
+    Store::query()->firstOrCreate(['note_no' => 'SO-001'], ['name' => 'TOKO CONTOH']);
     $payload = FieldProducts::emptyPayload();
     foreach (['R8' => 125, 'SP20' => 48, 'SP30' => 24] as $code => $qty) {
         $payload['stocks'][$code]['initial'] = $qty;
@@ -65,7 +67,7 @@ it('menghitung titip jual sesuai rumus Excel dan menunggu owner sebelum masuk om
         ->and($report->summary['types']['R8']['stock_out'])->toBe(-3)
         ->and($report->summary['bottles'])->toBe(10)
         ->and(Sale::count())->toBe(0);
-    $this->get('/sales/laporan/'.$report->id)->assertOk()->assertSee('Toko Contoh');
+    $this->get('/sales/laporan/'.$report->id)->assertOk()->assertSee('TOKO CONTOH');
 });
 
 it('meminta revisi, memperbaiki, mengajukan ulang, dan menyetujui satu kali tanpa transaksi ganda', function () {
@@ -94,7 +96,7 @@ it('membatasi laporan ke pemilik dan menolak pemeriksaan oleh sesama sales', fun
     $this->get("/sales/laporan/{$report->id}/excel")->assertForbidden();
     $this->put("/sales/laporan/{$report->id}", fieldPayload())->assertForbidden();
     $this->post("/admin/laporan-sales/{$report->id}/periksa", ['decision' => 'approve'])->assertForbidden();
-    $this->get('/sales/laporan?user_id='.$seller->id)->assertOk()->assertDontSee('Toko Contoh');
+    $this->get('/sales/laporan?user_id='.$seller->id)->assertOk()->assertDontSee('TOKO CONTOH');
 });
 
 it('menolak stok laku berlebih, sisa negatif, tanggal ganda, dan angka pecahan', function () {
@@ -143,7 +145,7 @@ it('mengekspor worksheet asli MASTER SO dengan rumus, format, dan teks pengguna 
         ->and($sheet->getCell('N9')->getCalculatedValue())->toEqual(90000)
         ->and($sheet->getCell('F10')->getCalculatedValue())->toEqual(120)
         ->and($sheet->getCell('B13')->getDataType())->toBe('s')
-        ->and($sheet->getCell('B13')->getValue())->toBe('=1+1')
+        ->and($sheet->getCell('B13')->getValue())->toBe('00 · =1+1')
         ->and($sheet->getCell('A13')->getValue())->toBe('NOTA/TOKO')
         ->and($sheet->getMergeCells())->toHaveKey('B13:D13');
     $this->get("/sales/laporan/{$report->id}/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
@@ -257,7 +259,7 @@ it('menghitung kunjungan ke-30 pada seluruh ringkasan web dan Excel', function (
         ->and($sheet->getCell('D7')->getCalculatedValue())->toEqual(194000)
         ->and($sheet->getCell('N9')->getCalculatedValue())->toEqual(192000)
         ->and($sheet->getCell('F12')->getCalculatedValue())->toEqual(21)
-        ->and($sheet->getCell('R63')->getValue())->toBe('Toko 30')
+        ->and($sheet->getCell('R63')->getValue())->toBe('00 · TOKO 30')
         ->and($sheet->getCell('R72')->getCalculatedValue())->toEqual(40000);
     foreach (['C19', 'D19', 'B20', 'H10', 'S69', 'T69', 'R70'] as $coord) {
         expect($sheet->getCell($coord)->getValue())->toBeNull()

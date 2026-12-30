@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\FieldReports\SaveFieldReportAction;
 use App\Models\FieldReport;
+use App\Models\Store;
 use App\Models\User;
 use App\Support\FieldProducts;
 use Illuminate\Database\Seeder;
@@ -16,6 +17,7 @@ class ExampleFieldReportSeeder extends Seeder
             return;
         }
         $seller = User::query()->where('username', 'sales')->firstOrFail();
+        Store::query()->firstOrCreate(['note_no' => 'CONTOH-001'], ['name' => 'TOKO CONTOH', 'address' => 'Alamat contoh', 'village' => 'Kelurahan contoh', 'district' => 'Kecamatan contoh', 'city' => 'Kota contoh']);
         $payload = FieldProducts::emptyPayload();
         // Contoh tidak menghalangi sales membuat laporan hari ini.
         $payload['date'] = today()->subDay()->toDateString();

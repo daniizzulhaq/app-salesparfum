@@ -45,7 +45,14 @@ class ReviewFieldReportAction
                         }
                         $product = Product::query()->firstOrCreate(['field_code' => $code], ['name' => $type['product_name'], 'category' => 'lainnya', 'is_active' => true]);
                         $variant = $product->variants()->firstOrCreate(['size_ml' => $type['size']], ['price' => $type['price'], 'is_active' => true]);
-                        foreach ([[$row['sold'], $type['price']], [$row['cash_qty'], $type['cash_price']]] as [$qty, $price]) {
+                        $groups = [];
+                        foreach ($report->summary['visits'] as $visit) {
+                            $line = $visit['lines'][$code];
+                            $unitPrice = $line['unit_price'] ?? $type['price'];
+                            $groups[$unitPrice] = ($groups[$unitPrice] ?? 0) + $line['sold'];
+                        }
+                        $groups[$type['cash_price']] = ($groups[$type['cash_price']] ?? 0) + $row['cash_qty'];
+                        foreach ($groups as $price => $qty) {
                             if ($qty > 0) {
                                 $sale->items()->create(['product_variant_id' => $variant->id, 'product_name' => $type['product_name'], 'size_ml' => $type['size'], 'qty' => $qty, 'price' => $price, 'subtotal' => $qty * $price]);
                             }

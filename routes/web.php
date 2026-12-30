@@ -8,14 +8,16 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RecapController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SaleController as AdminSaleController;
+use App\Http\Controllers\Admin\StoreController;
 use App\Http\Controllers\Admin\TargetController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FieldReportController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Sales\AttendanceController;
 use App\Http\Controllers\Sales\EarningsController;
 use App\Http\Controllers\Sales\HomeController;
 use App\Http\Controllers\Sales\SaleController;
+use App\Http\Controllers\Sales\StoreLookupController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -33,6 +35,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 
     Route::middleware('role:karyawan')->prefix('sales')->name('sales.')->group(function () {
         Route::get('/', HomeController::class)->name('home');
+        Route::get('/data-toko', StoreLookupController::class)->name('stores.lookup');
 
         Route::get('/laporan', [FieldReportController::class, 'index'])->name('field-reports.index');
         Route::get('/laporan/baru', [FieldReportController::class, 'create'])->name('field-reports.create');
@@ -59,6 +62,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 
     Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function () {
         Route::view('/lainnya', 'admin.more')->name('more');
+        Route::resource('data-toko', StoreController::class)->parameters(['data-toko' => 'store'])->names('stores')->except(['show', 'destroy']);
 
         Route::get('/laporan-sales', [FieldReportController::class, 'index'])->name('field-reports.index');
         Route::get('/laporan-sales/{fieldReport}', [FieldReportController::class, 'show'])->name('field-reports.show');
