@@ -114,3 +114,72 @@ test('jawaban pencarian lama tidak menimpa kode nota yang sudah diganti', async 
     await request;
     assert.equal(visit.store_name, 'TOKO BARU');
 });
+
+test('satu kolom mencari nama lalu memilih kode nama dan semua stok', async t => {
+    const original = globalThis.fetch;
+    t.after(() => { globalThis.fetch = original; });
+    const store = { id: 12, note_no: '0012', name: 'TOKO BERKAH', stock_known: true, stocks: { R8: 25, SP20: 9, SP30: 3 } };
+    const state = form(payload(), { storeLookupUrl: '/sales/data-toko' });
+    state.init();
+    const visit = state.payload.visits[0];
+    visit.store_query = 'BERKAH';
+    globalThis.fetch = async url => {
+        assert.equal(new URL(url, 'http://localhost').searchParams.get('q'), 'BERKAH');
+        return { ok: true, json: async () => ({ store: null, stores: [store] }) };
+    };
+    await state.lookupStore(visit);
+    assert.equal(visit.store_results.length, 1);
+    state.moveStoreSuggestion(visit, 1);
+    state.chooseStoreSuggestion(visit);
+    assert.equal(visit.store_query, '0012 · TOKO BERKAH');
+    assert.equal(visit.note_no, '0012');
+    assert.equal(visit.store_name, 'TOKO BERKAH');
+    assert.deepEqual(Object.values(visit.lines).map(line => line.store_qty), [25, 9, 3]);
+    assert.equal(visit.open_results, false);
+});
+
+test('kode tepat langsung mengisi satu kolom dan stok tanpa mengubah jumlah laku', async t => {
+    const original = globalThis.fetch;
+    t.after(() => { globalThis.fetch = original; });
+    const state = form(payload(), { storeLookupUrl: '/sales/data-toko' });
+    state.init();
+    const visit = state.payload.visits[2];
+    visit.store_query = '0012';
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ store: { id: 12, note_no: '0012', name: 'TOKO BERKAH', stock_known: true, stocks: { R8: 25, SP20: 9, SP30: 3 } } }) });
+    await state.lookupStore(visit);
+    assert.equal(visit.store_id, 12);
+    assert.equal(visit.store_query, '0012 · TOKO BERKAH');
+    assert.equal(visit.lines.R8.store_qty, 25);
+    assert.equal(visit.lines.R8.sold, 7);
+});
+
+test('jawaban lama tidak mengisi toko kembali setelah sales memilih toko baru', async t => {
+    const original = globalThis.fetch;
+    t.after(() => { globalThis.fetch = original; });
+    let respond;
+    globalThis.fetch = () => new Promise(resolve => { respond = resolve; });
+    const state = form(payload(), { storeLookupUrl: '/sales/data-toko' });
+    state.init();
+    const visit = state.payload.visits[0];
+    visit.store_query = '0012';
+    const request = state.lookupStore(visit);
+    visit.visit_type = 'new';
+    state.setVisitType(visit);
+    visit.store_query = 'TOKO BARU';
+    visit.store_name = 'TOKO BARU';
+    respond({ ok: true, json: async () => ({ store: { id: 12, note_no: '0012', name: 'TOKO LAMA', stock_known: true, stocks: { R8: 99 } } }) });
+    await request;
+    assert.equal(visit.store_name, 'TOKO BARU');
+    assert.equal(visit.note_no, '00');
+    assert.equal(visit.lines.R8.store_qty, 0);
+});
+
+test('kunjungan ulang toko pada laporan yang sama memakai stok setelah kunjungan sebelumnya', () => {
+    const state = form(payload());
+    state.init();
+    state.payload.visits[0].store_id = 12;
+    state.payload.visits[0].lines.R8.drop = 10;
+    state.payload.visits[0].lines.R8.bonus = 1;
+    state.selectStore(state.payload.visits[2], { id: 12, note_no: '0012', name: 'TOKO BERKAH', stock_known: true, stocks: { R8: 25, SP20: 9, SP30: 3 } });
+    assert.equal(state.payload.visits[2].lines.R8.store_qty, 11);
+});

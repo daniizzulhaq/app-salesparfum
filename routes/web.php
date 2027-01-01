@@ -18,6 +18,7 @@ use App\Http\Controllers\Sales\EarningsController;
 use App\Http\Controllers\Sales\HomeController;
 use App\Http\Controllers\Sales\SaleController;
 use App\Http\Controllers\Sales\StoreLookupController;
+use App\Http\Controllers\StoreWorkbookController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -36,6 +37,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::middleware('role:karyawan')->prefix('sales')->name('sales.')->group(function () {
         Route::get('/', HomeController::class)->name('home');
         Route::get('/data-toko', StoreLookupController::class)->name('stores.lookup');
+        Route::get('/data-toko/excel', [StoreWorkbookController::class, 'excel'])->name('stores.excel');
 
         Route::get('/laporan', [FieldReportController::class, 'index'])->name('field-reports.index');
         Route::get('/laporan/baru', [FieldReportController::class, 'create'])->name('field-reports.create');
@@ -62,6 +64,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 
     Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function () {
         Route::view('/lainnya', 'admin.more')->name('more');
+        Route::get('/data-toko/excel', [StoreWorkbookController::class, 'excel'])->name('stores.excel');
+        Route::post('/data-toko/import', [StoreWorkbookController::class, 'import'])->name('stores.import');
         Route::resource('data-toko', StoreController::class)->parameters(['data-toko' => 'store'])->names('stores')->except(['show', 'destroy']);
 
         Route::get('/laporan-sales', [FieldReportController::class, 'index'])->name('field-reports.index');

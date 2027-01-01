@@ -53,7 +53,7 @@ class FieldReportController extends Controller
     {
         $report = $save->handle($request->user(), $request->validated());
 
-        return redirect()->route('sales.field-reports.show', $report)->with('toast', $report->status === 'submitted' ? 'Laporan dikirim ke owner' : 'Draf laporan disimpan');
+        return redirect()->route('sales.field-reports.show', $report)->with('toast', $report->status === 'submitted' ? 'Laporan dikirim ke Admin' : 'Draf laporan disimpan');
     }
 
     public function show(FieldReport $fieldReport)
@@ -75,7 +75,7 @@ class FieldReportController extends Controller
         $this->authorize('update', $fieldReport);
         $report = $save->handle($request->user(), $request->validated(), $fieldReport);
 
-        return redirect()->route('sales.field-reports.show', $report)->with('toast', $report->status === 'submitted' ? 'Laporan dikirim ke owner' : 'Perubahan disimpan');
+        return redirect()->route('sales.field-reports.show', $report)->with('toast', $report->status === 'submitted' ? 'Laporan dikirim ke Admin' : 'Perubahan disimpan');
     }
 
     public function review(Request $request, FieldReport $fieldReport, ReviewFieldReportAction $review)

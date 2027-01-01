@@ -9,7 +9,7 @@
             </div>
             <x-confirm id="hapus" title="Hapus transaksi ini?" :action="route('sales.history.destroy', $sale)" method="DELETE" confirm="Hapus" variant="danger">{{ $sale->invoice_no }} tidak lagi dihitung di omzet kamu.</x-confirm>
         @else
-            <p class="mt-6 text-sm text-ink-soft">Transaksi ini terkunci. Kalau ada yang salah, minta owner mengubahnya.</p>
+            <p class="mt-6 text-sm text-ink-soft">Transaksi ini terkunci. Kalau ada yang salah, minta Admin mengubahnya.</p>
         @endcan
     </x-sale-detail>
 </x-layouts.app>

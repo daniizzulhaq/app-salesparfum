@@ -108,7 +108,7 @@ class FieldReportExcel
         foreach ([
             'Q1' => 'CASINDO · LAPORAN SALES',
             'Q2' => $report->statusLabel(),
-            'Q4' => 'Owner: '.($report->reviewer?->name ?? 'Belum diperiksa'),
+            'Q4' => 'Admin: '.($report->reviewer?->name ?? 'Belum diperiksa'),
             'Q5' => $report->review_note ?: 'Isi di web, hasil Excel mengikuti template MASTER SO.',
             'Q8' => $report->payload['memo'] ?: '',
         ] as $coord => $text) {

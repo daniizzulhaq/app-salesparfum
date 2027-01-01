@@ -12,7 +12,7 @@ class OwnerSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(['username' => 'owner'], [
-            'name' => 'Owner CASINDO',
+            'name' => 'Admin CASINDO',
             'password' => 'password',
             'role' => UserRole::SuperAdmin,
         ]);

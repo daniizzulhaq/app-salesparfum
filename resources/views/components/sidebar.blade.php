@@ -15,7 +15,7 @@
     <a href="{{ route($admin ? 'admin.dashboard' : 'sales.home') }}" class="mb-9 px-2"><x-brand light /></a>
     <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3">
         <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-[#D7E7B5]"><x-icon name="shopping-bag" size="size-4" /></span>
-        <div><p class="text-xs font-semibold">Penjualan parfum</p><p class="mt-0.5 text-[10px] text-white/45">{{ $admin ? 'Workspace owner' : 'Workspace sales' }}</p></div>
+        <div><p class="text-xs font-semibold">Penjualan parfum</p><p class="mt-0.5 text-[10px] text-white/45">{{ $admin ? 'Workspace Admin' : 'Workspace sales' }}</p></div>
     </div>
     <nav aria-label="Menu utama" class="flex-1 space-y-7">
         @foreach ($groups as $label => $items)

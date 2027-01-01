@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Store extends Model
 {
-    protected $fillable = ['note_no', 'name', 'address', 'village', 'district', 'city', 'is_active'];
+    protected $fillable = ['note_no', 'name', 'address', 'village', 'district', 'city', 'is_active', 'remarks', 'coordinates'];
 
     protected $attributes = ['is_active' => true];
 
@@ -29,5 +30,10 @@ class Store extends Model
     public function location(): array
     {
         return $this->only(['address', 'village', 'district', 'city']);
+    }
+
+    public function workbooks(): HasMany
+    {
+        return $this->hasMany(StoreWorkbook::class);
     }
 }

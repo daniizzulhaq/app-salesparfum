@@ -18,7 +18,7 @@
         <section x-show="picking" @if ($cart) x-cloak @endif aria-label="Pilih parfum" class="surface min-w-0 p-4 lg:!block lg:p-6">
             <div class="mb-5 flex items-center justify-between gap-3"><div><h2 class="text-base">Katalog parfum</h2><p class="mt-1 text-xs text-ink-soft">Pilih aroma dan ukuran yang terjual.</p></div><span class="rounded-lg bg-porcelain px-2.5 py-1.5 text-[10px] text-ink-soft">{{ $catalog->count() }} produk</span></div>
             @if ($catalog->isEmpty())
-                <x-empty-state title="Belum ada parfum yang dijual" icon="spray-can">Minta owner menambahkan parfum lebih dulu.</x-empty-state>
+                <x-empty-state title="Belum ada parfum yang dijual" icon="spray-can">Minta Admin menambahkan parfum lebih dulu.</x-empty-state>
             @else
                 <div class="relative"><x-icon name="search" size="size-[18px]" class="pointer-events-none absolute left-3.5 top-3.5 text-ink-soft" /><input type="search" x-model="search" x-on:keydown.enter.prevent aria-label="Cari parfum" placeholder="Cari nama atau aroma parfum..." autocomplete="off" class="form-input min-h-12 w-full rounded-lg border-ink/15 bg-porcelain/50 pl-11 text-sm focus:border-plum focus:ring-1 focus:ring-plum"></div>
                 <div role="group" aria-label="Kategori aroma" class="mt-4 flex gap-2 overflow-x-auto pb-2">

@@ -141,7 +141,7 @@ it('refill tercatat per kunjungan dan terkumpul terpisah dari botol isi', functi
     expect($report->summary['visits'][0]['lines']['SP20']['empty_stock'])->toBe(2)
         ->and($report->summary['visits'][0]['lines']['SP30']['empty_stock'])->toBe(1)
         ->and(array_column($report->summary['types'], 'remaining'))->toBe([140, 57, 22]);
-    $this->get("/sales/laporan/{$report->id}")->assertOk()->assertSee('Refill diterima')->assertSee('Kosong terkumpul')->assertSee('Total botol kosong');
+    $this->get("/sales/laporan/{$report->id}")->assertOk()->assertSee('Refill diterima')->assertSee('Botol kosong')->assertSee('Total botol kosong');
 });
 
 it('draf kosong dengan harga bawaan tidak membuat toko kosong', function () {

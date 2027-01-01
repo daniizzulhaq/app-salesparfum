@@ -38,6 +38,22 @@ Akun contoh: `owner` (owner) dan `sales` (sales lapangan). Password awal keduany
 - Owner dapat mengubah harga pada menu Jenis parfum. Harga disalin ke setiap laporan agar laporan lama tetap sama.
 - Unduh Excel dari detail laporan sales maupun owner. Template aktif `resources/templates/master-so-2027.xlsx` diambil dari Sheet0 MASTER SO 2027 UPGRADE milik owner: 30 blok toko, warna, dan sel hitam dipertahankan. Rumus total diperluas ke seluruh 30 kunjungan; harga value toko merujuk harga laporan dan cash mengurangi stok semua jenis. Satu file untuk satu sales per hari. Template 2026 tetap disimpan untuk laporan lama.
 
+## Excel DATA dan OMSET
+
+- Kolom **Kode / nama toko** pada formulir kunjungan mencari kode maupun nama. Memilih hasil pencarian menampilkan kode dan nama dalam satu isian, lalu mengisi stok R8, SP20, dan SP30. Stok berasal dari data awal atau kunjungan terakhir yang disetujui Admin. Kunjungan ulang pada draf yang sama menggunakan stok setelah kunjungan sebelumnya.
+- Admin dapat mengimpor `.xls` / `.xlsx` dari menu **Data toko**. Format mengikuti contoh: sheet **DATA** berisi NOTA, NAMA, ALAMAT, KELURAHAN, KEC, KOTA/KAB, KET, KOORDINAT; sheet **OMSET** memakai tahun pada B1, data mulai baris 5, dan blok bulanan mulai E dengan jarak 11 kolom. Kode teks dengan nol di depan tetap dipertahankan. Baris cadangan tanpa nama dilewati.
+- Kuantitas pada bulan terakhir yang terisi menjadi stok awal mulai tanggal yang dipilih saat impor. Tanggal tersebut harus sesuai tahun workbook. Laporan sebelum tanggal stok awal tidak mengubah saldo impor. Impor ulang memperbarui identitas toko dan mempertahankan saldo tahun yang sudah diimpor agar tidak menghitung data awal dua kali.
+- Setelah laporan disetujui, stok toko mengikuti **Drop toko + Bonus**. Interval bertambah satu untuk setiap kunjungan toko lama dengan jumlah laku lebih dari nol. Dua penagihan pada bulan yang sama menghasilkan interval 2; kunjungan titip barang tanpa penjualan tidak menambah interval. Draf, laporan menunggu pemeriksaan, dan revisi belum dihitung.
+- Tombol **Unduh Excel DATA & OMSET** tersedia pada Data toko, daftar laporan, dan detail laporan. File berisi tepat dua sheet: DATA dan OMSET. OMSET memuat stok, laku, dan omzet tiap produk per bulan, interval Januari–Desember, total interval, serta total omzet dan kuantitas setahun. Tahun berikutnya memulai interval dari nol dan membawa stok terakhir. Admin melihat seluruh penagihan; unduhan sales hanya memuat omzet/interval miliknya, dengan stok fisik toko yang sama. Saldo historis impor tanpa nama sales hanya ditampilkan untuk Admin.
+- Excel harian MASTER SO dan PDF tetap tersedia pada detail laporan.
+
+Untuk impor pertama melalui terminal setelah menjalankan migrasi:
+
+```powershell
+php artisan migrate --force
+php -d memory_limit=512M artisan stores:import-excel "C:/Users/ACER/Downloads/DATA TOKO.xls" --stock-date=2027-01-01
+```
+
 ## Membuka melalui ngrok
 
 Jalankan `npm run build`, lalu `php artisan serve --host=127.0.0.1 --port=8000` dan `ngrok http 8000` di terminal terpisah. CSS dan JavaScript hasil build menggunakan URL relatif sehingga mengikuti domain tunnel. HTTPS dari ngrok dikenali melalui proxy loopback; akses lokal HTTP tetap bekerja.

@@ -34,7 +34,7 @@ class ExampleFieldReportSeeder extends Seeder
                 'SP30' => ['store_qty' => 4, 'sold' => 1, 'drop' => 4, 'bonus' => 0, 'refill' => 0],
             ],
         ];
-        $payload['memo'] = 'Laporan contoh: satu kunjungan toko, tiga jenis parfum, dan penjualan cash. Silakan owner memeriksa lalu menyetujui.';
+        $payload['memo'] = 'Laporan contoh: satu kunjungan toko, tiga jenis parfum, dan penjualan cash. Silakan Admin memeriksa lalu menyetujui.';
         app(SaveFieldReportAction::class)->handle($seller, [...$payload, 'intent' => 'submit']);
     }
 }

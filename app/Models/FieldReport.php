@@ -66,7 +66,7 @@ class FieldReport extends Model
 
     public function statusLabel(): string
     {
-        return ['draft' => 'Draf', 'submitted' => 'Menunggu owner', 'revision' => 'Perlu perbaikan', 'approved' => 'Disetujui'][$this->status];
+        return ['draft' => 'Draf', 'submitted' => 'Menunggu Admin', 'revision' => 'Perlu perbaikan', 'approved' => 'Disetujui'][$this->status];
     }
 
     public function statusTone(): string
